@@ -1,0 +1,20 @@
+{
+  "name": "crowdsafe",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace=@crowdsafe/api\" \"npm run dev --workspace=@crowdsafe/web\"",
+    "build": "npm run build --workspace=@crowdsafe/api && npm run build --workspace=@crowdsafe/web",
+    "typecheck": "npm run typecheck --workspace=@crowdsafe/api && npm run typecheck --workspace=@crowdsafe/web",
+    "test": "npm run test --workspace=@crowdsafe/api",
+    "lint": "npm run lint --workspace=@crowdsafe/api && npm run lint --workspace=@crowdsafe/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}
