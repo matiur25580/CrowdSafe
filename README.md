@@ -71,3 +71,5 @@ Capacity plans store operator-entered attendance assumptions and documented plan
 See [Architecture](docs/ARCHITECTURE.md), [API](docs/API.md) and [Safety & Security](docs/SAFETY-AND-SECURITY.md).
 
 - **M3 — Live operations & incident coordination:** guarded incident response lifecycle, manual zone occupancy observations, latest per-zone occupancy and operator planning-threshold comparison.
+
+- **M4 — Emergency coordination & drill assurance:** venue-authored approved procedures, incident-linked action tracking, controlled activation closure and aggregate drill after-action records.
