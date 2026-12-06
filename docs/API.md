@@ -30,3 +30,14 @@ Approval requires owner/safety_manager role and a reviewer different from the pl
 - `GET /audit-events?page=1&limit=25` (owner/safety_manager)
 
 Errors use `{ error: { code, message } }`. All list endpoints are tenant-filtered. Pagination is bounded to 100 records per page.
+
+
+## Incident coordination & occupancy observations
+- `GET /api/v1/incidents?venueId=&status=&severity=&page=&limit=` — organization-scoped incident register.
+- `POST /api/v1/incidents` — report a venue-wide or zone-linked incident. Mutations require owner, safety_manager or venue_operator.
+- `PATCH /api/v1/incidents/:incidentId/status` — advance reported → acknowledged → response_in_progress → contained → closed, or record false_alarm where allowed. Every transition requires an operator note.
+- `POST /api/v1/occupancy/observations` — record a manual occupancy observation for an organization-owned venue zone.
+- `GET /api/v1/occupancy/current?venueId=` — latest manual observation per zone with venue-level recorded totals.
+- `GET /api/v1/occupancy/observations?venueId=&zoneId=&page=&limit=` — paginated observation history.
+
+Occupancy observations snapshot the operator-provided planning limit and report whether the recorded count exceeds that limit. Such limits are not certified safe capacities, legal limits or fire-code determinations. No live sensor, ticketing, Wi-Fi, CCTV, emergency dispatch or public-alert integration is connected. Occupancy totals are not a guaranteed complete headcount.
