@@ -1,17 +1,16 @@
 # CrowdSafe
 
-**Event safety operations workspace for venues and event organizers.** CrowdSafe is designed to coordinate venue zones, capacity plans, staff assignments, incident reports, emergency procedure references and operational status updates for high-attendance environments.
+**Event safety operations workspace for venues and event organizers.** CrowdSafe coordinates venue records, operational zones, operator-provided planning assumptions, staff assignments, incident reports and emergency procedure references for high-attendance environments.
 
-## Milestone 1 — Enterprise foundation
+## Milestone 2 — Organization and venue operations
 
-This release establishes a TypeScript MERN-style monorepo, secure API baseline, responsive event operations dashboard, local development environment, Docker assets, CI and foundation tests.
+M2 adds organization registration/login, signed short-lived access tokens, hashed refresh sessions with rotation/revocation, membership-based tenant authorization, role checks, tenant-scoped venue and zone records, versioned capacity-plan records, independent approval workflow and organization-scoped audit events.
 
 ### Technology
 - Frontend: React 19, TypeScript, Vite
 - API: Node.js 22, Express 5, TypeScript
-- Data: MongoDB 8, Mongoose 8 (connection foundation)
-- Validation/security: Zod, Helmet, CORS, bounded JSON parsing
-- Observability: Pino structured logging and request correlation IDs
+- Data: MongoDB 8, Mongoose 8
+- Validation/security: Zod, Helmet, CORS, scrypt password hashing, HMAC-SHA256 access tokens
 - Quality: Vitest, Supertest, GitHub Actions
 
 ## Getting started
@@ -23,6 +22,8 @@ cp .env.example .env
 npm install
 npm run dev
 ```
+
+Set a unique random `AUTH_SECRET` of at least 32 characters before any production deployment. The example secret is for local development only.
 
 Web: http://localhost:5173  
 API: http://localhost:4000  
@@ -38,18 +39,33 @@ npm run build
 npm audit --omit=dev
 ```
 
-## Docker
+## M2 API outline
 
-Create a local `.env` from `.env.example`, then run `docker compose up --build`. The API waits for MongoDB health before starting. The web container serves the static frontend; configure a reverse proxy/API route before using the stack outside local development.
+- `POST /api/v1/auth/register` — create user, organization and owner membership
+- `POST /api/v1/auth/login` — authenticate and issue access/refresh tokens
+- `POST /api/v1/auth/refresh` — rotate a refresh session
+- `POST /api/v1/auth/logout` — revoke a refresh session
+- `GET/POST /api/v1/venues` — list/create organization venues
+- `GET/POST /api/v1/venues/:venueId/zones` — list/create venue zones
+- `GET/POST /api/v1/capacity-plans` — list/create planning records
+- `PATCH /api/v1/capacity-plans/:planId/submit` — submit a draft
+- `PATCH /api/v1/capacity-plans/:planId/approve` — independent review/approval
+- `GET /api/v1/audit-events` — owner/safety-manager audit history
 
-## Product roadmap
-1. Enterprise foundation (this milestone)
-2. Organization identity, venue/zone registry and capacity-plan records
-3. Staff assignment, shift coordination and role-based operations
-4. Incident intake, response timelines and audit history
-5. Operational dashboards, exports and integration boundaries
+Tenant API requests require a bearer access token and an `X-Organization-Id` header. The server verifies active membership for the authenticated user on each request; the header alone never grants tenant access.
 
-## Important safety boundary
-CrowdSafe is an operational coordination prototype, not an emergency dispatch service, certified crowd simulation, evacuation engineering tool, public warning system, or substitute for trained safety personnel and venue-approved emergency plans. No live occupancy/sensor data, emergency-service integrations, validated safety calculations or regulatory certification are provided. Use synthetic data only.
+## Safety and product boundaries
 
-See [Architecture](docs/ARCHITECTURE.md) and [Safety & Security](docs/SAFETY-AND-SECURITY.md).
+Capacity plans store operator-entered attendance assumptions and documented planning references. CrowdSafe does not determine safe occupancy, calculate evacuation capacity, simulate crowd movement, validate routes, direct emergency response, send public alerts or replace a qualified venue safety assessment. An approval in this prototype is an internal workflow state, not a safety certification or regulatory sign-off. Use synthetic data only.
+
+## Known hardening gaps
+
+- Frontend stores access and refresh tokens in localStorage for this prototype; production should use Secure, HttpOnly, SameSite cookies with CSRF protection.
+- Rate limiting, MFA, SSO, password reset, account recovery and session/device management are not implemented.
+- Organization bootstrap spans multiple MongoDB writes without a transaction; production should use a replica-set transaction and idempotent provisioning.
+- Audit events are append-oriented by application convention, not tamper-proof or immutable; restrict DB credentials and add external retention/WORM controls before relying on them.
+- Capacity plan version allocation is not concurrency-serialized; production should enforce atomic version allocation.
+- API integration tests currently cover authentication primitives and unauthenticated boundaries; add MongoDB-backed tenant-isolation, concurrency and lifecycle tests before production use.
+- No live ticketing, access-control, occupancy sensor, dispatch, public-address, messaging or emergency-services integration exists.
+
+See [Architecture](docs/ARCHITECTURE.md), [API](docs/API.md) and [Safety & Security](docs/SAFETY-AND-SECURITY.md).
