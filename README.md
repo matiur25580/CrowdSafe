@@ -69,3 +69,5 @@ Capacity plans store operator-entered attendance assumptions and documented plan
 - No live ticketing, access-control, occupancy sensor, dispatch, public-address, messaging or emergency-services integration exists.
 
 See [Architecture](docs/ARCHITECTURE.md), [API](docs/API.md) and [Safety & Security](docs/SAFETY-AND-SECURITY.md).
+
+- **M3 — Live operations & incident coordination:** guarded incident response lifecycle, manual zone occupancy observations, latest per-zone occupancy and operator planning-threshold comparison.
