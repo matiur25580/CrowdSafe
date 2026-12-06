@@ -41,3 +41,13 @@ Errors use `{ error: { code, message } }`. All list endpoints are tenant-filtere
 - `GET /api/v1/occupancy/observations?venueId=&zoneId=&page=&limit=` — paginated observation history.
 
 Occupancy observations snapshot the operator-provided planning limit and report whether the recorded count exceeds that limit. Such limits are not certified safe capacities, legal limits or fire-code determinations. No live sensor, ticketing, Wi-Fi, CCTV, emergency dispatch or public-alert integration is connected. Occupancy totals are not a guaranteed complete headcount.
+
+
+## Emergency procedure coordination & drill assurance
+- `GET /api/v1/emergency-procedures?venueId=&status=`, `POST /api/v1/emergency-procedures` — venue-authored, versioned procedure drafts with action steps and assembly-point references.
+- `PATCH /api/v1/emergency-procedures/:procedureId/approve` — owner/safety-manager approval.
+- `POST /api/v1/incidents/:incidentId/activate-procedure` — activate an approved same-venue procedure for an acknowledged or response-in-progress incident.
+- `GET /api/v1/emergency-activations?venueId=&status=`, `PATCH /api/v1/emergency-activations/:activationId/steps/:stepCode`, `PATCH /api/v1/emergency-activations/:activationId/close` — track action-step progress and close only when all steps are completed or explicitly skipped.
+- `GET /api/v1/drills?venueId=&status=`, `POST /api/v1/drills`, `PATCH /api/v1/drills/:drillId/complete` — schedule drills and record aggregate participant counts, observations, after-action findings and follow-up items.
+
+Procedures are authored and approved by venue personnel; CrowdSafe does not generate or validate emergency instructions. Activations are operational task records and do not dispatch responders, issue public alerts, control access or communicate with emergency services. Drill records contain aggregate attendance counts only, not participant identity data. This is not a fire-code, life-safety engineering or regulatory certification.
