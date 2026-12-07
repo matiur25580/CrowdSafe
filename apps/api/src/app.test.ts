@@ -29,6 +29,6 @@ describe("CrowdSafe protected route authentication matrix",()=>{
   it("rejects malformed bearer tokens on protected routes",async()=>{
     const r=await request(app).get("/api/v1/incidents").set("Authorization","Bearer invalid.token.value").set("X-Organization-Id","507f1f77bcf86cd799439011");
     expect(r.status).toBe(401);
-    expect(r.body.error.code).toBe("UNAUTHENTICATED");
+    expect(r.body.error.code).toBe("INVALID_TOKEN");
   });
 });
