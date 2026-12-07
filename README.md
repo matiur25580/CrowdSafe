@@ -73,3 +73,58 @@ See [Architecture](docs/ARCHITECTURE.md), [API](docs/API.md) and [Safety & Secur
 - **M3 — Live operations & incident coordination:** guarded incident response lifecycle, manual zone occupancy observations, latest per-zone occupancy and operator planning-threshold comparison.
 
 - **M4 — Emergency coordination & drill assurance:** venue-authored approved procedures, incident-linked action tracking, controlled activation closure and aggregate drill after-action records.
+
+
+---
+
+## Enterprise project guide
+
+### Product positioning
+Venue operators and event safety teams coordinate capacity, zones, safety plans, staffing, incident response, readiness checks and post-event learning.
+
+### Capability map
+- Crowd safety command center
+- Venue and event portfolio
+- Capacity and zone register
+- Event safety plan review
+- Risk and hazard register
+- Staffing and steward deployment
+- Incident and near-miss log
+- Emergency readiness checklist
+- Crowd observation reports
+- Corrective action tracking
+- Event-day operations timeline
+- Post-event assurance report
+
+### Architecture and engineering approach
+Build on the repository's existing React, TypeScript, Express and MongoDB/Mongoose foundation. Keep domain rules and authorization in the API, validate untrusted input at boundaries, and preserve tenant scope and auditable workflow decisions where implemented.
+
+### Security and operational guidance
+- Keep production secrets outside source control; use managed secret injection and HTTPS.
+- Apply least privilege, bounded pagination, validated lifecycle transitions and server-side authorization.
+- Treat the frontend as a user-experience layer, not a security boundary.
+- The feature and integration boundaries documented in the milestone notes remain authoritative.
+
+### Quality gates
+Run the repository's documented typecheck, test, lint/format and build commands before release. Verify CI against the exact commit being reviewed.
+
+### Industry-aligned roadmap candidates
+Potential future investments include SSO/MFA, lifecycle-based provisioning, event-driven integrations with retry/idempotency contracts, richer observability and service objectives, accessibility verification, retention controls, recovery exercises and threat-model review. These are candidates, not claims of delivered functionality.
+
+## Illustrative dashboard gallery
+The 12 dashboard concepts below are arranged in a **single vertical column**. All records, counts and chart values are fictional sample data. These are illustrative mockups, not captured product screenshots, live metrics or proof that every pictured workflow is implemented.
+
+![CrowdSafe — 12 illustrative dashboard concepts](docs/assets/dashboard-gallery.svg)
+
+1. **Crowd safety command center** — A concept view showing the workflow context, operational signals and review priorities for crowd safety command center.
+2. **Venue and event portfolio** — A concept view showing the workflow context, operational signals and review priorities for venue and event portfolio.
+3. **Capacity and zone register** — A concept view showing the workflow context, operational signals and review priorities for capacity and zone register.
+4. **Event safety plan review** — A concept view showing the workflow context, operational signals and review priorities for event safety plan review.
+5. **Risk and hazard register** — A concept view showing the workflow context, operational signals and review priorities for risk and hazard register.
+6. **Staffing and steward deployment** — A concept view showing the workflow context, operational signals and review priorities for staffing and steward deployment.
+7. **Incident and near-miss log** — A concept view showing the workflow context, operational signals and review priorities for incident and near-miss log.
+8. **Emergency readiness checklist** — A concept view showing the workflow context, operational signals and review priorities for emergency readiness checklist.
+9. **Crowd observation reports** — A concept view showing the workflow context, operational signals and review priorities for crowd observation reports.
+10. **Corrective action tracking** — A concept view showing the workflow context, operational signals and review priorities for corrective action tracking.
+11. **Event-day operations timeline** — A concept view showing the workflow context, operational signals and review priorities for event-day operations timeline.
+12. **Post-event assurance report** — A concept view showing the workflow context, operational signals and review priorities for post-event assurance report.
