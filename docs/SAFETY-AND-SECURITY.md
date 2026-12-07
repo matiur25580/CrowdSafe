@@ -7,3 +7,8 @@
 - Use synthetic data. Do not submit attendee, patient, employee or other personal information.
 - No live sensor, ticketing, access-control, public-address, messaging, dispatch or emergency-services integrations are implemented.
 - Production deployment requires threat modelling, security review, operational validation, accessibility review, disaster recovery and qualified venue safety review.
+
+
+## Security assurance matrix
+
+See [security test matrix](security-test-matrix.md) for automated coverage and prioritized P0/P1/P2 assurance gaps.
