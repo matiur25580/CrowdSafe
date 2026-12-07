@@ -1,53 +1,113 @@
-# API reference — M2
+# CrowdSafe API reference
 
-All paths are prefixed with `/api/v1`. Auth endpoints are public. All other endpoints require `Authorization: Bearer <accessToken>` and `X-Organization-Id: <organization ObjectId>`. Membership is rechecked server-side on every request.
+Base path: `/api/v1`. Public health/platform and authentication routes are listed separately. All operational routes require a valid `Authorization: Bearer <accessToken>` and `X-Organization-Id: <organization ObjectId>`. The API verifies active membership for the authenticated user on each tenant request; the header alone never grants access.
+
+## Health and platform
+
+| Method | Path | Access | Contract |
+|---|---|---|---|
+| GET | `/health/live` | Public | Process liveness; does not imply database readiness |
+| GET | `/health/ready` | Public | Returns 200 when MongoDB is connected, otherwise 503 |
+| GET | `/platform` | Public | Product/version and implemented capability metadata |
 
 ## Authentication
-- `POST /auth/register`: `{ organizationName, displayName, email, password }`; password length 12–128.
-- `POST /auth/login`: `{ email, password }`.
-- `POST /auth/refresh`: `{ refreshToken }`; rotates the old refresh session.
-- `POST /auth/logout`: `{ refreshToken }`; revokes the session.
 
-Auth response includes a 15-minute bearer access token and opaque refresh token with a 30-day expiry.
+| Method | Path | Access | Contract |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Creates user, organization, owner membership and refresh session; body: `organizationName`, `displayName`, `email`, `password` (12–128 chars) |
+| POST | `/auth/login` | Public | Authenticates email/password and issues access/refresh tokens |
+| POST | `/auth/refresh` | Public, refresh token required | Rotates the supplied refresh session and returns replacement tokens |
+| POST | `/auth/logout` | Public, refresh token required | Revokes the supplied refresh session; returns 204 |
 
-## Venue registry
-- `GET /venues`
-- `POST /venues`: `{ name, code, description?, addressLabel?, timezone? }`
-- `GET /venues/:venueId/zones`
-- `POST /venues/:venueId/zones`: `{ name, code, zoneType?, levelLabel?, operatorProvidedPlanningLimit?, planningLimitSource?, notes? }`
+Access tokens are short-lived (15 minutes); refresh sessions expire after 30 days and store a one-way token digest. Passwords use salted scrypt hashing. Roles: `owner`, `safety_manager`, `venue_operator`, `viewer`. Organization membership is checked server-side for every tenant API request. Set a unique `AUTH_SECRET` (at least 32 characters) outside source control.
 
-A planning limit must include its source. Codes are unique within their organization/venue scope.
+## Venue and zone registry
 
-## Capacity plans
-- `GET /capacity-plans?page=1&limit=20&venueId=&status=`
-- `POST /capacity-plans`: `{ venueId, title, zones: [{ zoneId, plannedAttendance, operatorProvidedLimit?, rationale? }], notes? }`
-- `PATCH /capacity-plans/:planId/submit`
-- `PATCH /capacity-plans/:planId/approve`: `{ approvalReference }`
+| Method | Path | Roles | Contract |
+|---|---|---|---|
+| GET | `/venues` | Any active member | Lists venues in the selected organization |
+| POST | `/venues` | owner, safety_manager, venue_operator | Creates venue; requires name/code, optional description/address label/timezone |
+| GET | `/venues/:venueId/zones` | Any active member | Lists zones for an organization-owned venue |
+| POST | `/venues/:venueId/zones` | owner, safety_manager, venue_operator | Creates a venue zone; optional operator-provided planning limit must include its source |
 
-Approval requires owner/safety_manager role and a reviewer different from the plan preparer.
+Venue codes are unique within an organization; zone codes are unique within a venue/organization. Planning limits are operator-provided references, not certified safe capacities or legal occupancy limits.
 
-## Audit
-- `GET /audit-events?page=1&limit=25` (owner/safety_manager)
+## Capacity planning records
 
-Errors use `{ error: { code, message } }`. All list endpoints are tenant-filtered. Pagination is bounded to 100 records per page.
+| Method | Path | Roles | Contract |
+|---|---|---|---|
+| GET | `/capacity-plans?page=&limit=&venueId=&status=` | Any active member | Lists organization capacity plans; page size is bounded to 100 |
+| POST | `/capacity-plans` | owner, safety_manager, venue_operator | Creates a draft plan for an organization-owned venue; every zone must belong to that venue and organization |
+| PATCH | `/capacity-plans/:planId/submit` | owner, safety_manager | Transitions a draft to submitted |
+| PATCH | `/capacity-plans/:planId/approve` | owner, safety_manager | Approves submitted plan with approvalReference; preparer cannot approve own plan |
 
+Plan versions are organization/venue scoped. Version allocation is not concurrency-serialized in the current implementation.
 
-## Incident coordination & occupancy observations
-- `GET /api/v1/incidents?venueId=&status=&severity=&page=&limit=` — organization-scoped incident register.
-- `POST /api/v1/incidents` — report a venue-wide or zone-linked incident. Mutations require owner, safety_manager or venue_operator.
-- `PATCH /api/v1/incidents/:incidentId/status` — advance reported → acknowledged → response_in_progress → contained → closed, or record false_alarm where allowed. Every transition requires an operator note.
-- `POST /api/v1/occupancy/observations` — record a manual occupancy observation for an organization-owned venue zone.
-- `GET /api/v1/occupancy/current?venueId=` — latest manual observation per zone with venue-level recorded totals.
-- `GET /api/v1/occupancy/observations?venueId=&zoneId=&page=&limit=` — paginated observation history.
+## Incident coordination
 
-Occupancy observations snapshot the operator-provided planning limit and report whether the recorded count exceeds that limit. Such limits are not certified safe capacities, legal limits or fire-code determinations. No live sensor, ticketing, Wi-Fi, CCTV, emergency dispatch or public-alert integration is connected. Occupancy totals are not a guaranteed complete headcount.
+| Method | Path | Roles | Contract |
+|---|---|---|---|
+| GET | `/incidents?venueId=&status=&severity=&page=&limit=` | Any active member | Lists organization incidents with bounded pagination |
+| POST | `/incidents` | owner, safety_manager, venue_operator | Reports venue/zone incident; requires incidentCode, incidentType, severity and description |
+| PATCH | `/incidents/:incidentId/status` | owner, safety_manager, venue_operator | Advances response state; every transition requires an operator note |
+| POST | `/incidents/:incidentId/activate-procedure` | owner, safety_manager, venue_operator | Activates an approved same-venue procedure for an acknowledged/in-progress incident |
 
+Incident lifecycle: reported → acknowledged → response_in_progress → contained → closed. False-alarm closure is supported from reported, acknowledged or response_in_progress. Updates use a state-conditional write to reject stale transitions.
 
-## Emergency procedure coordination & drill assurance
-- `GET /api/v1/emergency-procedures?venueId=&status=`, `POST /api/v1/emergency-procedures` — venue-authored, versioned procedure drafts with action steps and assembly-point references.
-- `PATCH /api/v1/emergency-procedures/:procedureId/approve` — owner/safety-manager approval.
-- `POST /api/v1/incidents/:incidentId/activate-procedure` — activate an approved same-venue procedure for an acknowledged or response-in-progress incident.
-- `GET /api/v1/emergency-activations?venueId=&status=`, `PATCH /api/v1/emergency-activations/:activationId/steps/:stepCode`, `PATCH /api/v1/emergency-activations/:activationId/close` — track action-step progress and close only when all steps are completed or explicitly skipped.
-- `GET /api/v1/drills?venueId=&status=`, `POST /api/v1/drills`, `PATCH /api/v1/drills/:drillId/complete` — schedule drills and record aggregate participant counts, observations, after-action findings and follow-up items.
+## Manual occupancy observations
 
-Procedures are authored and approved by venue personnel; CrowdSafe does not generate or validate emergency instructions. Activations are operational task records and do not dispatch responders, issue public alerts, control access or communicate with emergency services. Drill records contain aggregate attendance counts only, not participant identity data. This is not a fire-code, life-safety engineering or regulatory certification.
+| Method | Path | Roles | Contract |
+|---|---|---|---|
+| POST | `/occupancy/observations` | owner, safety_manager, venue_operator | Records manual zone count and snapshots any operator-provided planning threshold/source |
+| GET | `/occupancy/current?venueId=` | Any active member | Returns latest recorded manual observation per zone and aggregate recorded counts |
+| GET | `/occupancy/observations?venueId=&zoneId=&page=&limit=` | Any active member | Lists organization observation history |
+
+These are manual observations, not live sensor readings or a complete headcount. Threshold comparisons are informational only and do not establish safe capacity.
+
+## Venue-authored emergency procedures
+
+| Method | Path | Roles | Contract |
+|---|---|---|---|
+| GET | `/emergency-procedures?venueId=&status=` | Any active member | Lists organization procedures |
+| POST | `/emergency-procedures` | owner, safety_manager | Creates a draft procedure with venue, code, version, scenario, assembly-point reference and action steps |
+| PATCH | `/emergency-procedures/:procedureId/approve` | owner, safety_manager | Approves a draft containing at least one action step |
+
+Procedure content is authored and approved by venue personnel. CrowdSafe does not generate, validate or certify emergency instructions.
+
+## Emergency activations
+
+| Method | Path | Roles | Contract |
+|---|---|---|---|
+| GET | `/emergency-activations?venueId=&status=` | Any active member | Lists organization activations |
+| PATCH | `/emergency-activations/:activationId/steps/:stepCode` | owner, safety_manager, venue_operator | Updates a step to in_progress, completed or skipped; notes required |
+| PATCH | `/emergency-activations/:activationId/close` | owner, safety_manager | Closes activation only after every step is completed or explicitly skipped; closureNotes required |
+
+Activation records coordinate internal tasks only. They do not dispatch responders, control venue access, issue public alerts or contact emergency services.
+
+## Drill assurance
+
+| Method | Path | Roles | Contract |
+|---|---|---|---|
+| GET | `/drills?venueId=&status=` | Any active member | Lists organization drills |
+| POST | `/drills` | owner, safety_manager | Schedules a drill against an approved procedure for the same venue |
+| PATCH | `/drills/:drillId/complete` | owner, safety_manager | Completes a scheduled drill with aggregate participant count, observations, after-action findings and follow-up items |
+
+Drill records use aggregate counts only and should not contain participant identity information.
+
+## Audit history
+
+| Method | Path | Roles | Contract |
+|---|---|---|---|
+| GET | `/audit-events?page=&limit=` | owner, safety_manager | Lists organization-scoped audit events; page size bounded to 100 |
+
+Audit events are append-oriented by application convention, not cryptographically immutable or tamper-proof.
+
+## Cross-cutting behavior and limitations
+
+- Tenant data queries and related-record lookups are constrained by the authenticated organization; related venue/zone/procedure references are checked against the same tenant.
+- Membership status is rechecked per request. Role checks are applied to write and approval endpoints as listed.
+- Errors use `{ error: { code, message } }`; common statuses include 400 validation/invalid ID, 401 unauthenticated, 403 forbidden, 404 not found, 409 invalid lifecycle/state conflict, 422 domain validation and 500 internal error.
+- Helmet, configured-origin CORS, JSON body limit (256 KB) and request IDs are enabled.
+- Use synthetic data only. Do not submit attendee, patient, employee or other personal information.
+- No live ticketing, access-control, occupancy sensor, CCTV, public-address, messaging, dispatch or emergency-services integration is implemented.
+- This is an operational coordination prototype, not emergency dispatch, life-safety engineering, fire-code certification or a substitute for qualified venue safety planning.

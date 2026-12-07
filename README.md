@@ -68,7 +68,7 @@ Capacity plans store operator-entered attendance assumptions and documented plan
 - API integration tests currently cover authentication primitives and unauthenticated boundaries; add MongoDB-backed tenant-isolation, concurrency and lifecycle tests before production use.
 - No live ticketing, access-control, occupancy sensor, dispatch, public-address, messaging or emergency-services integration exists.
 
-See [Architecture](docs/ARCHITECTURE.md), [API](docs/API.md) and [Safety & Security](docs/SAFETY-AND-SECURITY.md).
+See [Architecture](docs/ARCHITECTURE.md), [API](docs/API.md), [Safety & Security](docs/SAFETY-AND-SECURITY.md) and [Security Test Matrix](docs/security-test-matrix.md).
 
 - **M3 — Live operations & incident coordination:** guarded incident response lifecycle, manual zone occupancy observations, latest per-zone occupancy and operator planning-threshold comparison.
 
