@@ -70,9 +70,9 @@ These are manual observations, not live sensor readings or a complete headcount.
 |---|---|---|---|
 | GET | `/emergency-procedures?venueId=&status=` | Any active member | Lists organization procedures |
 | POST | `/emergency-procedures` | owner, safety_manager | Creates a draft procedure with venue, code, version, scenario, assembly-point reference and action steps |
-| PATCH | `/emergency-procedures/:procedureId/approve` | owner, safety_manager | Approves a draft containing at least one action step |
+| PATCH | `/emergency-procedures/:procedureId/approve` | owner, safety_manager | Approves a draft containing at least one action step; the approver must differ from the procedure author |
 
-Procedure content is authored and approved by venue personnel. CrowdSafe does not generate, validate or certify emergency instructions.
+Procedure content is authored and approved by venue personnel; the author cannot approve their own draft. CrowdSafe does not generate, validate or certify emergency instructions.
 
 ## Emergency activations
 
