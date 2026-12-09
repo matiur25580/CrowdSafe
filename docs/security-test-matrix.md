@@ -8,7 +8,7 @@ This matrix separates current automated evidence from recommended assurance work
 |---|---|---|
 | HTTP foundation | Liveness, MongoDB-disconnected readiness, public platform metadata, 404 envelope, malformed JSON | No connected MongoDB integration test |
 | Authentication primitives | Salted password hashing, password verification, access-token signature verification, token tamper rejection, refresh-token digest hashing | Does not cover full login/refresh/logout persistence flow |
-| Tenant route boundary | Unauthenticated requests rejected for every currently mounted operational route/method | Does not prove two-tenant isolation or active-membership revocation |
+| Tenant route boundary | Unauthenticated requests rejected for every currently mounted operational route/method; MongoDB-backed tests verify deleted accounts lose access and suspended memberships remain denied | Does not prove full two-tenant isolation or the complete role matrix |
 | Authorization configuration | Role gates are visible in route handlers and documented by endpoint | Full positive/negative role matrix requires database-backed tests |
 | Lifecycle rules | Incident response and emergency action-step transitions; independent emergency-procedure approval rule | Does not prove concurrent persistence behavior or the database-backed approval endpoint end-to-end |
 | Error handling | Stable 404 and malformed JSON rejection | Oversized body, CORS origin and error-redaction coverage remain gaps |
@@ -16,7 +16,7 @@ This matrix separates current automated evidence from recommended assurance work
 ## P0 — before production use
 
 - MongoDB-backed two-organization isolation tests for venues, zones, capacity plans, incidents, observations, procedures, activations, drills and audit events.
-- Verify tenant header tampering, user membership suspension/removal, cross-tenant related-record IDs and object-level authorization on every route.
+- Verify tenant header tampering, user membership suspension/removal, cross-tenant related-record IDs and object-level authorization on every route. Account deletion is now rechecked against MongoDB during tenant resolution.
 - Full role matrix: viewer read-only; venue_operator operational writes but not approvals/audit; safety_manager and owner approval privileges; preparer cannot approve own capacity plan or emergency procedure.
 - Refresh-token rotation race/reuse, expiry, logout revocation, replay and multi-device session behavior tests.
 - Registration provisioning atomicity/idempotency; current organization/user/membership/session creation spans multiple writes without a transaction.
