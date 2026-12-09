@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main, "feat/**", "security/**"]
+    branches: [main, "feat/**", "test/**"]
   pull_request:
     branches: [main, "feat/**"]
 permissions:
@@ -22,19 +22,14 @@ jobs:
     env:
       NODE_ENV: test
       MONGODB_URI: mongodb://127.0.0.1:27017/crowdsafe_test
-      AUTH_SECRET: crowdsafe-ci-auth-secret-at-least-32-characters
+      AUTH_SECRET: crowdsafe-ci-test-secret-at-least-32-characters
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install
-      - name: Typecheck
-        run: npm run typecheck
-      - name: API tests
-        run: npm test
-      - name: Production dependency audit
-        run: npm audit --omit=dev
-      - name: Build applications
-        run: npm run build
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --omit=dev
+      - run: npm run build
