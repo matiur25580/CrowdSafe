@@ -47,3 +47,10 @@ This matrix separates current automated evidence from recommended assurance work
 ## Validation commands
 
 Run `npm run typecheck`, `npm test`, `npm run build` and `npm audit --omit=dev` at repository root. CI evidence applies only to the exact PR head SHA. No deployment, emergency-service integration, safety certification or regulatory approval is implied.
+
+
+## Account revocation regression coverage
+
+- Protected tenant requests now verify that the user account still exists after bearer-token verification; deleting the account invalidates existing access tokens even if a dangling active membership document remains.
+- The tenant middleware continues to resolve active membership and current role from MongoDB on every request.
+- MongoDB-backed tests cover account deletion and membership suspension; CI provisions MongoDB 8 for these cases.
