@@ -4,7 +4,7 @@ import { z } from "zod";
 const DEVELOPMENT_AUTH_SECRET =
   "local-development-secret-change-before-deployment-123456";
 const PLACEHOLDER_SECRET_PATTERN =
-  /(?:change[-_ ]?me|placeholder|example|development-only|replace[-_ ]?this)/i;
+  /(?:change[-_ ]?(?:me|before|this)|placeholder|example|development|default)/i;
 
 const schema = z
   .object({
