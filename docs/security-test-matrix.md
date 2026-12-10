@@ -7,7 +7,8 @@ This matrix separates current automated evidence from recommended assurance work
 | Area | Automated coverage | Boundary |
 |---|---|---|
 | HTTP foundation | Liveness, MongoDB-disconnected readiness, public platform metadata, 404 envelope, malformed JSON | No connected MongoDB integration test |
-| Authentication primitives | Salted password hashing, password verification, access-token signature verification, token tamper rejection, refresh-token digest hashing | Does not cover full login/refresh/logout persistence flow |\n| Production configuration | Rejects missing, short, known development and recognizable placeholder `AUTH_SECRET` values; accepts an explicitly configured production secret | Does not verify deployment secret-manager configuration or rotation |
+| Authentication primitives | Salted password hashing, password verification, access-token signature verification, token tamper rejection, refresh-token digest hashing | Does not cover full login/refresh/logout persistence flow |
+| Production configuration | Rejects missing, short, known development and recognizable placeholder `AUTH_SECRET` values; accepts an explicitly configured production secret | Does not verify deployment secret-manager configuration or rotation |
 | Tenant route boundary | Unauthenticated requests rejected for every currently mounted operational route/method | Does not prove two-tenant isolation or active-membership revocation |
 | Authorization configuration | Role gates are visible in route handlers and documented by endpoint | Full positive/negative role matrix requires database-backed tests |
 | Lifecycle rules | Incident response and emergency action-step transitions; independent emergency-procedure approval rule | Does not prove concurrent persistence behavior or the database-backed approval endpoint end-to-end |
