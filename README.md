@@ -61,7 +61,8 @@ Capacity plans store operator-entered attendance assumptions and documented plan
 ## Known hardening gaps
 
 - Frontend stores access and refresh tokens in localStorage for this prototype; production should use Secure, HttpOnly, SameSite cookies with CSRF protection.
-- Production API startup fails closed when `AUTH_SECRET` is missing, too short, or a known development/placeholder value. Keep production secrets in managed secret storage; never commit them.\n- Rate limiting, MFA, SSO, password reset, account recovery and session/device management are not implemented.
+- Production API startup fails closed when `AUTH_SECRET` is missing, too short, or a known development/placeholder value. Keep production secrets in managed secret storage; never commit them.
+- Rate limiting, MFA, SSO, password reset, account recovery and session/device management are not implemented.
 - Organization bootstrap spans multiple MongoDB writes without a transaction; production should use a replica-set transaction and idempotent provisioning.
 - Audit events are append-oriented by application convention, not tamper-proof or immutable; restrict DB credentials and add external retention/WORM controls before relying on them.
 - Capacity plan version allocation is not concurrency-serialized; production should enforce atomic version allocation.
