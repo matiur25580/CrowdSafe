@@ -74,7 +74,7 @@ describe("environment authentication secret validation", () => {
     );
   });
 
-  it("accepts an explicitly configured high-entropy production secret", async () => {
+  it("accepts an explicitly configured production secret", async () => {
     const productionSecret =
       "b6d3c5f8a1e94720c4d6b8f0a2e5c7d9f1a3b5c7d9e2f4a6b8c0d2e4f6a8c0e2";
 
