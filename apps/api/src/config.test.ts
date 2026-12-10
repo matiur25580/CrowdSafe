@@ -50,6 +50,18 @@ describe("environment authentication secret validation", () => {
     );
   });
 
+  it("rejects the checked-in example secret in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv(
+      "AUTH_SECRET",
+      "local-development-secret-change-before-deploying-123456",
+    );
+
+    await expect(loadConfig()).rejects.toThrow(
+      /development value or recognizable placeholder/,
+    );
+  });
+
   it("rejects recognizable placeholder secrets in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv(
