@@ -7,7 +7,7 @@ This matrix separates current automated evidence from recommended assurance work
 | Area | Automated coverage | Boundary |
 |---|---|---|
 | HTTP foundation | Liveness, MongoDB-disconnected readiness, public platform metadata, 404 envelope, malformed JSON | No connected MongoDB integration test |
-| Authentication primitives | Salted password hashing, password verification, access-token signature verification, token tamper rejection, refresh-token digest hashing | Does not cover full login/refresh/logout persistence flow |
+| Authentication primitives | Salted password hashing, password verification, access-token signature verification, token tamper rejection, refresh-token digest hashing | Does not cover full login/refresh/logout persistence flow |\n| Production configuration | Rejects missing, short, known development and recognizable placeholder `AUTH_SECRET` values; accepts an explicitly configured production secret | Does not verify deployment secret-manager configuration or rotation |
 | Tenant route boundary | Unauthenticated requests rejected for every currently mounted operational route/method | Does not prove two-tenant isolation or active-membership revocation |
 | Authorization configuration | Role gates are visible in route handlers and documented by endpoint | Full positive/negative role matrix requires database-backed tests |
 | Lifecycle rules | Incident response and emergency action-step transitions; independent emergency-procedure approval rule | Does not prove concurrent persistence behavior or the database-backed approval endpoint end-to-end |
@@ -54,3 +54,10 @@ Run `npm run typecheck`, `npm test`, `npm run build` and `npm audit --omit=dev` 
 - Protected tenant requests now verify that the user account still exists after bearer-token verification; deleting the account invalidates existing access tokens even if a dangling active membership document remains.
 - The tenant middleware continues to resolve active membership and current role from MongoDB on every request.
 - MongoDB-backed tests cover account deletion and membership suspension; CI provisions MongoDB 8 for these cases.
+
+
+## Production secret configuration
+
+- Production configuration has no implicit authentication-secret fallback. A missing, short, known development or recognizable placeholder `AUTH_SECRET` causes startup validation to fail.
+- The development fallback is retained only for non-production local/test configuration.
+- Docker Compose requires `AUTH_SECRET` to be supplied by the shell or the local `.env` file. The checked-in `.env.example` value is development-only and must never be used in production.
