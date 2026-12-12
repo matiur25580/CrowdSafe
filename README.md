@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Set a unique random `AUTH_SECRET` of at least 32 characters before any production deployment. The example secret is for local development only.
+`.env.example` contains a development-only secret so the local prototype can start. Never deploy that value. Production startup requires an explicitly supplied `AUTH_SECRET` of at least 32 characters and rejects the known development fallback and recognizable placeholders. Generate a unique value with `openssl rand -base64 48` and inject it through your deployment secret manager. Docker Compose also requires `AUTH_SECRET` to be present in `.env` or the shell environment.
 
 Web: http://localhost:5173  
 API: http://localhost:4000  
@@ -61,6 +61,7 @@ Capacity plans store operator-entered attendance assumptions and documented plan
 ## Known hardening gaps
 
 - Frontend stores access and refresh tokens in localStorage for this prototype; production should use Secure, HttpOnly, SameSite cookies with CSRF protection.
+- Production API startup fails closed when `AUTH_SECRET` is missing, too short, or a known development/placeholder value. Keep production secrets in managed secret storage; never commit them.
 - Rate limiting, MFA, SSO, password reset, account recovery and session/device management are not implemented.
 - Organization bootstrap spans multiple MongoDB writes without a transaction; production should use a replica-set transaction and idempotent provisioning.
 - Audit events are append-oriented by application convention, not tamper-proof or immutable; restrict DB credentials and add external retention/WORM controls before relying on them.

@@ -16,6 +16,7 @@ services:
     env_file: .env
     environment:
       MONGODB_URI: mongodb://mongo:27017/crowdsafe
+      AUTH_SECRET: "${AUTH_SECRET:?Set AUTH_SECRET in .env or the shell environment}"
     ports:
       - "4000:4000"
     depends_on:
